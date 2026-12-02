@@ -84,11 +84,14 @@ O Railway faz um novo deploy sozinho. Depois disso o login pelo site já funcion
 
 ## App mobile
 
-Para o app usar a API publicada em vez do computador local:
+**Versão web (Vercel):** crie outro projeto na Vercel com o mesmo repositório e
+**Root Directory** `IfoodClone/ifood-front-mobile`. O `vercel.json` da pasta já define
+o build (`npx expo export --platform web`) e a pasta `dist`. Defina
+`EXPO_PUBLIC_API_URL` com a URL da API e inclua o domínio desse projeto em
+`CORS_ALLOWED_ORIGINS` na API.
 
-```bash
-EXPO_PUBLIC_API_URL=https://ifood-api-production.up.railway.app npx expo start
-```
+**No celular (Expo Go):** crie `ifood-front-mobile/.env` com
+`EXPO_PUBLIC_API_URL=https://SUA-API.up.railway.app` e rode `npx expo start --tunnel`.
 
 ## Rodando localmente (continua igual)
 
