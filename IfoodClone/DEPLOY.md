@@ -21,9 +21,14 @@ Siga na ordem: banco → API → site → voltar na API para liberar o domínio 
    cria as tabelas sozinho.
 
    **Atalho:** em vez de importar à mão, defina `SEED_DEMO_DATA=true` na API (passo 2).
-   Na inicialização, se o banco não tiver nenhum usuário, a API importa as 7 lojas, os
-   37 produtos e as categorias, e copia as imagens para `uploads/`. Logins de exemplo:
-   `<loja>@ifood.com` / `loja123` (ex.: `fornaleza@ifood.com`) e `cliente@ifood.com` / `cliente123`.
+   Na inicialização, se o banco não tiver nenhum usuário, a API importa 8 lojas (pizzaria,
+   hamburgueria, japonesa, nordestina, açaí, padaria, marmitaria e doceria) com 5 produtos
+   cada, as categorias e um cliente, e copia as imagens para `uploads/`.
+   Logins: `fornodavila`, `brasaburger`, `sakurasushi`, `sabordosertao`, `acaidapraia`,
+   `paoquentinho`, `marmitadavo` e `doceponto` (todos `@ifood.com`, senha `loja123`) e
+   `cliente@ifood.com` / `cliente123`.
+   Para mudar essas lojas, edite `ifood_java/db/gerar_seed.py` e rode, de dentro de `ifood_java`:
+   `python3 db/gerar_seed.py src/main/resources/seed uploads` (precisa do Pillow).
 
 ## 2. API Java (Railway)
 
