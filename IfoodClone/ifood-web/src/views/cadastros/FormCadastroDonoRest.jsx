@@ -63,6 +63,7 @@ export default function FormCadastroDonoRest({ onBackToLogin }) {
       cpf: cpfNumeros,
       email,
       password,
+      tipo: "DONO",
       dt_nascimento: dtNascimento,
       fone_celular: foneNumeros,
       endereco: {

@@ -78,6 +78,17 @@ export default function FormLogin() {
         restauranteExiste = false;
       }
 
+      // O painel web é só para donos de restaurante; clientes usam o app mobile.
+      // Contas antigas (sem tipo) só entram se já tiverem restaurante.
+      const tipo = response.data.tipo;
+      if (tipo === "CLIENTE" || (!tipo && !restauranteExiste)) {
+        localStorage.removeItem("token");
+        setError(
+          "Esta é uma conta de cliente. Para fazer pedidos, use o app do iFood no celular."
+        );
+        return;
+      }
+
       if (restauranteExiste) {
         navigate("/telaprincipal");
       } else {

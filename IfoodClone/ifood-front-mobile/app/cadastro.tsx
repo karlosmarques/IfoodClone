@@ -61,6 +61,7 @@ export default function Cadastro() {
         cpf: cpfNumeros,
         email,
         password: senha,
+        tipo: 'CLIENTE',
         dt_nascimento: dtNascimento,
         fone_celular: foneNumeros,
         endereco: {
