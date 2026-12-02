@@ -20,6 +20,16 @@ Siga na ordem: banco → API → site → voltar na API para liberar o domínio 
    Se o projeto for começar sem dados, pule este passo: o Hibernate (`ddl-auto=update`)
    cria as tabelas sozinho.
 
+   **Atalho:** em vez de importar à mão, defina `SEED_DEMO_DATA=true` na API (passo 2).
+   Na inicialização, se o banco não tiver nenhum usuário, a API importa 8 lojas (pizzaria,
+   hamburgueria, japonesa, nordestina, açaí, padaria, marmitaria e doceria) com 5 produtos
+   cada, as categorias e um cliente, e copia as imagens para `uploads/`.
+   Logins: `fornodavila`, `brasaburger`, `sakurasushi`, `sabordosertao`, `acaidapraia`,
+   `paoquentinho`, `marmitadavo` e `doceponto` (todos `@ifood.com`, senha `loja123`) e
+   `cliente@ifood.com` / `cliente123`.
+   Para mudar essas lojas, edite `ifood_java/db/gerar_seed.py` e rode, de dentro de `ifood_java`:
+   `python3 db/gerar_seed.py src/main/resources/seed uploads` (precisa do Pillow).
+
 ## 2. API Java (Railway)
 
 1. No mesmo projeto: **New → GitHub Repo** → escolha este repositório.
