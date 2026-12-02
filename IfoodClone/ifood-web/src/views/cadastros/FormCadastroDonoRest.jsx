@@ -1,6 +1,6 @@
 import axios from "axios";
 import { useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { API_URL } from "../../componentes/painel";
 
 /* ========= MÁSCARAS ========= */
 
@@ -30,9 +30,6 @@ export default function FormCadastroDonoRest({ onBackToLogin }) {
   const [password, setPassword] = useState("");
   const [repPassword, setRepPassword] = useState("");
   const [erro, setErro] = useState("");
-
-  const location = useLocation();
-  const navigate = useNavigate();
 
   const [rua, setRua] = useState("");
   const [numero, setNumero] = useState("");
@@ -79,7 +76,7 @@ export default function FormCadastroDonoRest({ onBackToLogin }) {
     };
 
     try {
-      await axios.post("http://localhost:8081/auth/registro", payload);
+      await axios.post(`${API_URL}/auth/registro`, payload);
       onBackToLogin();
     } catch (e) {
       console.log(e);

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { useLocation, useNavigate } from "react-router-dom";
+import { API_URL } from "../../componentes/painel";
 
 /* ================= MÁSCARAS ================= */
 
@@ -50,7 +51,7 @@ export default function FormCadastroRest() {
   /* ========= CATEGORIAS ========= */
   useEffect(() => {
     async function carregarCategorias() {
-      const res = await axios.get("http://localhost:8081/categorias/restaurantes");
+      const res = await axios.get(`${API_URL}/categorias/restaurantes`);
       setCategorias(res.data);
     }
     carregarCategorias();
@@ -89,7 +90,7 @@ export default function FormCadastroRest() {
 
       const token = localStorage.getItem("token");
 
-      await axios.post("http://localhost:8081/restaurante", formData, {
+      await axios.post(`${API_URL}/restaurante`, formData, {
         headers: {
           Authorization: `Bearer ${token}`,
           "Content-Type": "multipart/form-data",

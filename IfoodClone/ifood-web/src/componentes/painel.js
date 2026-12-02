@@ -1,6 +1,7 @@
 // Helpers compartilhados pelas telas do painel do restaurante
 
-export const API_URL = "http://localhost:8081";
+// Em produção defina REACT_APP_API_URL (ex.: https://sua-api.up.railway.app)
+export const API_URL = process.env.REACT_APP_API_URL || "http://localhost:8081";
 
 export const STATUS_PEDIDO = {
   AGUARDANDO_PAGAMENTO: { label: "Aguardando pagamento", tone: "gray", icon: "bi-hourglass-split" },

@@ -25,6 +25,7 @@ function App() {
         <Route path="/cadastroRest" element={<FormCadastroRest />} />
         <Route path="/cadastroDonoRest" element={<FormCadastroDonoRest />} />
         <Route path="/esqueceu-senha" element={<EsqueceuSenha />} />
+        <Route path="/trocar-senha" element={<TrocarSenha />} />
 
         {/* ROTAS PROTEGIDAS */}
         <Route element={<PrivateRoute />}>

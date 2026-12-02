@@ -17,4 +17,7 @@ function descobrirHost() {
   return "localhost";
 }
 
-export const API_BASE_URL = `http://${descobrirHost()}:8081`;
+// Para usar a API publicada (Railway etc.), defina EXPO_PUBLIC_API_URL,
+// ex.: EXPO_PUBLIC_API_URL=https://sua-api.up.railway.app npx expo start
+export const API_BASE_URL =
+  process.env.EXPO_PUBLIC_API_URL || `http://${descobrirHost()}:8081`;
