@@ -20,6 +20,11 @@ Siga na ordem: banco → API → site → voltar na API para liberar o domínio 
    Se o projeto for começar sem dados, pule este passo: o Hibernate (`ddl-auto=update`)
    cria as tabelas sozinho.
 
+   **Atalho:** em vez de importar à mão, defina `SEED_DEMO_DATA=true` na API (passo 2).
+   Na inicialização, se o banco não tiver nenhum usuário, a API importa as 7 lojas, os
+   37 produtos e as categorias, e copia as imagens para `uploads/`. Logins de exemplo:
+   `<loja>@ifood.com` / `loja123` (ex.: `fornaleza@ifood.com`) e `cliente@ifood.com` / `cliente123`.
+
 ## 2. API Java (Railway)
 
 1. No mesmo projeto: **New → GitHub Repo** → escolha este repositório.
