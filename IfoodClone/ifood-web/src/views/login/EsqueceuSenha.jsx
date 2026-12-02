@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import axios from 'axios';
 import { Container, Row, Col, Form, Button, Card } from 'react-bootstrap';
 import 'bootstrap/dist/css/bootstrap.min.css';
+import { API_URL } from "../../componentes/painel";
 
 
 
@@ -33,7 +34,7 @@ export default function EsqueceuSenha({ onBackToLogin }) {
       const resetRequest = { email };
 
       await axios.post(
-        `http://localhost:8081/auth/esqueceu-senha`,
+        `${API_URL}/auth/esqueceu-senha`,
         resetRequest
       );
 
@@ -137,7 +138,7 @@ export default function EsqueceuSenha({ onBackToLogin }) {
 
               <div className="text-center mt-4">
                 <a
-                  href="#"
+                  href="/"
                   onClick={(e) => {
                     e.preventDefault();
                     if (onBackToLogin) onBackToLogin();

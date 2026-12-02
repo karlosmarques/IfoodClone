@@ -5,6 +5,7 @@ import { Button, Card, Col, Container, Form, Row } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
 import FormCadastroDonoRest from "../cadastros/FormCadastroDonoRest";
 import EsqueceuSenha from "./EsqueceuSenha";
+import { API_URL } from "../../componentes/painel";
 
 export default function FormLogin() {
   const navigate = useNavigate();
@@ -53,7 +54,7 @@ export default function FormLogin() {
       };
 
       const response = await axios.post(
-        "http://localhost:8081/auth/login",
+        `${API_URL}/auth/login`,
         authenticationRequest
       );
 
@@ -65,7 +66,7 @@ export default function FormLogin() {
 
       try {
         const respRest = await axios.get(
-          `http://localhost:8081/restaurante/usuario/${id_usuario}`,
+          `${API_URL}/restaurante/usuario/${id_usuario}`,
           {
             headers: {
               Authorization: `Bearer ${response.data.token}`,

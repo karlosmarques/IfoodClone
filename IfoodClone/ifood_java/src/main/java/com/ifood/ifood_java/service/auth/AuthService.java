@@ -17,6 +17,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -34,6 +35,9 @@ public class AuthService {
 
     @Autowired
     private EmailService emailService;
+
+    @Value("${app.frontend-url:http://localhost:3000}")
+    private String frontendUrl;
 
 
     public String registrarUsuario(UsuarioRequest request) {
@@ -106,7 +110,7 @@ public void forgotPassword(String email) {
 
         usuarioRepository.save(user);
 
-        String link = "http://localhost:3000/trocar-senha?token=" + token;
+        String link = frontendUrl + "/trocar-senha?token=" + token;
 
         String html = """
             <h2>Redefinição de senha</h2>

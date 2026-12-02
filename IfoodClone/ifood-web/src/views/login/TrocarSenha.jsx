@@ -2,8 +2,13 @@ import React, { useState } from 'react';
 import axios from 'axios';
 import { Container, Row, Col, Form, Button, Card } from 'react-bootstrap';
 import 'bootstrap/dist/css/bootstrap.min.css';
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { API_URL } from "../../componentes/painel";
 
 export default function TrocarSenha({ onBackToLogin }) {
+  const [searchParams] = useSearchParams();
+  const token = searchParams.get('token');
+  const navigate = useNavigate();
   const [novaSenha, setNovaSenha] = useState('');
   const [confirmSenha, setConfirmSenha] = useState('');
   const [loading, setLoading] = useState(false);
@@ -20,6 +25,11 @@ export default function TrocarSenha({ onBackToLogin }) {
       return;
     }
 
+    if (!token) {
+      setError('Link inválido. Peça um novo e-mail de redefinição de senha.');
+      return;
+    }
+
     if (novaSenha !== confirmSenha) {
       setError('As senhas não coincidem.');
       return;
@@ -28,8 +38,9 @@ export default function TrocarSenha({ onBackToLogin }) {
     setLoading(true);
 
     try {
-      const response = await axios.post('http://localhost:8081/auth/trocar-senha', {
-        novaSenha: novaSenha,
+      const response = await axios.post(`${API_URL}/auth/trocar-senha`, {
+        token: token,
+        senha: novaSenha,
       });
 
       setSuccess(true);
@@ -93,10 +104,11 @@ export default function TrocarSenha({ onBackToLogin }) {
 
               <div className="text-center">
                 <a
-                  href="#"
+                  href="/"
                   onClick={(e) => {
                     e.preventDefault();
                     if (onBackToLogin) onBackToLogin();
+                    else navigate('/');
                   }}
                 >
                   Voltar para o login
