@@ -7,6 +7,7 @@ import java.util.Optional;
 import com.ifood.ifood_java.controller.auth.LoginRequest;
 import com.ifood.ifood_java.controller.auth.ResponseLoginRequest;
 import com.ifood.ifood_java.entity.endereco.Endereco;
+import com.ifood.ifood_java.entity.usuario.TipoUsuario;
 import com.ifood.ifood_java.entity.usuario.Usuario;
 import com.ifood.ifood_java.repository.UsuarioRepository;
 import com.ifood.ifood_java.service.email.EmailService;
@@ -62,6 +63,7 @@ public class AuthService {
         usuario.setFoneCelular(request.getFone_celular());
         usuario.setDtNascimento((request.getDt_nascimento()));
         usuario.setEndereco(endereco);
+        usuario.setTipo(request.getTipo() != null ? request.getTipo() : TipoUsuario.CLIENTE);
 
         usuarioRepository.save(usuario);
 
@@ -88,7 +90,8 @@ public class AuthService {
             usuario.getEmail(),
             usuario.getCpf(),
             usuario.getDtNascimento(),
-            usuario.getFoneCelular()
+            usuario.getFoneCelular(),
+            usuario.getTipo()
     );
 }
 

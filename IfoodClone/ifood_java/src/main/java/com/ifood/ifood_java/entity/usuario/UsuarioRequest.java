@@ -44,4 +44,7 @@ public class UsuarioRequest {
     private String fone_celular;
 
     private EnderecoRequest endereco;
+
+    // DONO quando o cadastro vem do painel web; sem valor = CLIENTE (app mobile)
+    private TipoUsuario tipo;
 }

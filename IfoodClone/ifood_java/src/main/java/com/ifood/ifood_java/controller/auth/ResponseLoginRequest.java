@@ -2,6 +2,8 @@ package com.ifood.ifood_java.controller.auth;
 
 import java.time.LocalDate;
 
+import com.ifood.ifood_java.entity.usuario.TipoUsuario;
+
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -22,4 +24,5 @@ public class ResponseLoginRequest {
     private    String cpf;
     private    LocalDate dtNascimento;
     private    String foneCelular;
+    private    TipoUsuario tipo;
 }

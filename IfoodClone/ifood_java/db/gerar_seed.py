@@ -286,6 +286,11 @@ def main():
                  and not l.startswith("-- Dados") and not l.startswith("-- Carregado")
                  and not l.startswith("SET FOREIGN_KEY_CHECKS")]
     estrutura = [re.sub(r" AUTO_INCREMENT=\d+", "", l) for l in estrutura]
+    # coluna tipo (CLIENTE/DONO) em usuarios, logo antes da chave primária
+    if not any("`tipo`" in l for l in estrutura):
+        i = next(n for n, l in enumerate(estrutura) if "CREATE TABLE `usuarios`" in l)
+        j = next(n for n in range(i, len(estrutura)) if "PRIMARY KEY" in estrutura[n])
+        estrutura.insert(j, "  `tipo` varchar(10) DEFAULT NULL,")
 
     for f in os.listdir(UPLOADS):
         os.remove(os.path.join(UPLOADS, f))
@@ -311,7 +316,7 @@ def main():
         end_loja = len(enderecos) + 1
         enderecos.append((end_loja, loja["bairro"], loja["cep"], "Recife", "PE", loja["numero"], loja["rua"]))
         usuarios.append((i, cpf(f"{i:01d}{317 + i * 41:03d}{528 + i * 73:03d}{4 + i:02d}"[:9]), "1988-04-12",
-                         f"{loja['email']}@ifood.com", f"819999{i:05d}", loja["dono"], HASH_LOJA, None, None, end_dono))
+                         f"{loja['email']}@ifood.com", f"819999{i:05d}", loja["dono"], HASH_LOJA, None, None, end_dono, "DONO"))
         logo = "/uploads/" + logo_loja(loja["emoji"], loja["cor"], loja["nome"], "logo_" + loja["email"])
         restaurantes.append((i, cnpj(f"{40 + i * 7:02d}{512 + i * 37:03d}{698 + i * 13:03d}0001"), loja["nome"],
                              loja["raio"], f"813444{i:04d}", logo, CL[loja["categoria"]], end_loja, i))
@@ -324,7 +329,7 @@ def main():
     enderecos.append((end_cliente, "Boa Vista", "50050000", "Recife", "PE", "325", "Rua da Aurora"))
     id_cliente = len(LOJAS) + 1
     usuarios.append((id_cliente, "24843803483", "2000-03-15", "cliente@ifood.com", "81988887777",
-                     "Cliente Demo", HASH_CLIENTE, None, None, end_cliente))
+                     "Cliente Demo", HASH_CLIENTE, None, None, end_cliente, "CLIENTE"))
 
     def insert(tabela, linhas):
         return f"INSERT INTO `{tabela}` VALUES " + ",".join(

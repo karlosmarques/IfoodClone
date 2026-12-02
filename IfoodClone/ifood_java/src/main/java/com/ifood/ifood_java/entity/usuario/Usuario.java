@@ -9,6 +9,8 @@ import com.ifood.ifood_java.entity.endereco.Endereco;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -59,5 +61,10 @@ public class Usuario {
    private String resetToken;
 
   private LocalDateTime resetTokenExpira;
+
+   // CLIENTE (app mobile) ou DONO (painel web). Contas antigas podem estar sem tipo.
+   @Enumerated(EnumType.STRING)
+   @Column(length = 10)
+   private TipoUsuario tipo;
 
 }
