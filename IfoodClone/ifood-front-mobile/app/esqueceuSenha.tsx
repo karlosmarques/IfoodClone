@@ -3,6 +3,7 @@ import axios from 'axios';
 import { Link } from 'expo-router';
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { API_BASE_URL } from './config';
 
 export default function EsqueceuSenha() {
   const [email, setEmail] = useState('');
@@ -16,7 +17,7 @@ export default function EsqueceuSenha() {
     setLoading(true);
 
     try {
-      const response = await axios.post('http://localhost:8000/auth/esqueceusenha', {
+      const response = await axios.post(`${API_BASE_URL}/auth/esqueceu-senha`, {
         email,
       });
 
