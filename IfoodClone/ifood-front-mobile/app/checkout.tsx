@@ -182,7 +182,7 @@ export default function Checkout() {
     sub: string;
     icone: React.ComponentProps<typeof Ionicons>["name"];
   }[] = [
-    { id: "PIX", titulo: "PIX", sub: "Aprovação na hora pelo Mercado Pago", icone: "qr-code-outline" },
+    { id: "PIX", titulo: "PIX", sub: "QR Code ou copia e cola pelo Mercado Pago", icone: "qr-code-outline" },
     { id: "CARTAO", titulo: "Cartão de crédito", sub: "Pague online pelo Mercado Pago", icone: "card-outline" },
     { id: "DINHEIRO", titulo: "Dinheiro", sub: "Pague ao receber o pedido", icone: "cash-outline" },
   ];

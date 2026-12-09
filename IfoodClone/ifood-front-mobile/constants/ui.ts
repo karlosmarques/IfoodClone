@@ -50,3 +50,10 @@ export const PAGAMENTO: Record<string, string> = {
   CARTAO: "Cartão",
   DINHEIRO: "Dinheiro",
 };
+
+// Nota "fixa" por loja (4,3 a 4,9), já que o backend ainda não tem avaliações.
+// Fica aqui para o Início e a tela da loja mostrarem a mesma nota.
+export function notaDaLoja(id: number | string | undefined) {
+  const n = Number(id) || 0;
+  return (4.3 + ((n * 3) % 7) / 10).toFixed(1).replace(".", ",");
+}

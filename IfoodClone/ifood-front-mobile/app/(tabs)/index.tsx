@@ -3,10 +3,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import axios from 'axios';
-import { useRouter } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   Image,
   ScrollView,
   StyleSheet,
@@ -17,7 +16,9 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import SacolaFlutuante from '@/components/botSacola';
-import { cores, imagemUrl, sombra } from '@/constants/ui';
+import Carrossel from '@/components/Carrossel';
+import { SkeletonLoja } from '@/components/Skeleton';
+import { cores, imagemUrl, notaDaLoja, sombra } from '@/constants/ui';
 import { API_BASE_URL } from "../config";
 
 type Loja = {
@@ -40,33 +41,45 @@ type RootStackParamList = {
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
+// Banners do carrossel. "categoria" liga o banner ao filtro de lojas.
+// As fotos com /uploads vêm da própria API (dados de demonstração).
 const BANNERS = [
   {
-    titulo: 'Fome de pizza?',
-    sub: 'As melhores pizzarias perto de você',
-    uri: 'https://raw.githubusercontent.com/ViniciusX22/onebitfood/master/public/images/categories/italian.jpeg',
+    titulo: 'Cantina italiana',
+    sub: 'Pizzas e massas perto de você',
+    imagem: 'https://raw.githubusercontent.com/ViniciusX22/onebitfood/master/public/images/categories/italian.jpeg',
+    categoria: 'Pizzaria',
+    acao: 'Ver pizzarias',
+  },
+  {
+    titulo: 'Hambúrguer na brasa',
+    sub: 'Smash, cheddar e batata rústica',
+    imagem: '/uploads/231076c2-b2ce-4eb3-9888-2aa809ec2f0e_xburguer.jfif',
+    categoria: 'Hamburgueria',
+    acao: 'Ver hamburguerias',
   },
   {
     titulo: 'Japonesa hoje',
     sub: 'Sushis e temakis fresquinhos',
-    uri: 'https://raw.githubusercontent.com/ViniciusX22/onebitfood/master/public/images/categories/japonese.jpeg',
+    imagem: 'https://raw.githubusercontent.com/ViniciusX22/onebitfood/master/public/images/categories/japonese.jpeg',
+    categoria: 'Japonesa',
+    acao: 'Ver japonesas',
   },
   {
-    titulo: 'Leve e saudável',
-    sub: 'Opções veganas e naturais',
-    uri: 'https://raw.githubusercontent.com/ViniciusX22/onebitfood/master/public/images/categories/vegan.jpeg',
+    titulo: 'Sabores do Nordeste',
+    sub: 'Carne de sol, baião e cuscuz',
+    imagem: '/uploads/6afb103a-dbbd-4451-9e9c-5b3cf5407570_porcao_de_carne_fatiada_com_farofa_e_vinagrete.jpg',
+    categoria: 'Nordestina',
+    acao: 'Ver lojas',
   },
   {
-    titulo: 'Sabores do mundo',
-    sub: 'Mexicana, árabe e muito mais',
-    uri: 'https://raw.githubusercontent.com/ViniciusX22/onebitfood/master/public/images/categories/mexican.jpg',
+    titulo: 'Hora do docinho',
+    sub: 'Brigadeiros, cookies e bolos',
+    imagem: '/uploads/974266ad-5608-4f5d-9ad1-b6b2d6df03f1_brigadeiros.jfif',
+    categoria: 'Doceria',
+    acao: 'Ver docerias',
   },
 ];
-
-// Nota "fixa" por loja, já que o backend ainda não tem avaliações
-function notaDaLoja(id: number) {
-  return (4.3 + ((id * 7) % 7) / 10).toFixed(1);
-}
 
 export default function Principal() {
   const navigation = useNavigation<NavigationProp>();
@@ -74,7 +87,45 @@ export default function Principal() {
   const [lojas, setLojas] = useState<Loja[]>([]);
   const [categorias, setCategorias] = useState<Categoria[]>([]);
   const [categoriaSelecionada, setCategoriaSelecionada] = useState<number | null>(null);
+  const [endereco, setEndereco] = useState<string | null>(null);
+  const [logado, setLogado] = useState(false);
   const router = useRouter();
+  const rolagem = useRef<ScrollView>(null);
+  const posicaoLojas = useRef(0);
+
+  // Banner clicado: filtra e rola a tela até a lista de lojas
+  const abrirCategoria = (id: number) => {
+    setCategoriaSelecionada(id);
+    rolagem.current?.scrollTo({ y: Math.max(posicaoLojas.current - 8, 0), animated: true });
+  };
+
+  // Endereço do topo: da API quando logado, senão o salvo no aparelho
+  useFocusEffect(
+    useCallback(() => {
+      let ativo = true;
+      (async () => {
+        const token = await AsyncStorage.getItem('token');
+        if (ativo) setLogado(!!token);
+        if (!token) {
+          if (ativo) setEndereco(null);
+          return;
+        }
+        try {
+          const { data } = await axios.get(`${API_BASE_URL}/endereco`, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (ativo) setEndereco(data?.rua ? `${data.rua}${data.numero ? `, ${data.numero}` : ''}` : null);
+        } catch {
+          const local = await AsyncStorage.getItem('endereco');
+          const e = local ? JSON.parse(local) : null;
+          if (ativo) setEndereco(e?.rua ? `${e.rua}${e.numero ? `, ${e.numero}` : ''}` : null);
+        }
+      })();
+      return () => {
+        ativo = false;
+      };
+    }, [])
+  );
 
   // Carregar lojas
   useEffect(() => {
@@ -144,17 +195,27 @@ export default function Principal() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView ref={rolagem} showsVerticalScrollIndicator={false}>
         {/* TOPO */}
         <View style={styles.topo}>
-          <View>
+          <TouchableOpacity
+            style={{ flex: 1, marginRight: 12 }}
+            activeOpacity={0.7}
+            onPress={() =>
+              router.push(
+                logado ? '/endereco' : { pathname: '/login', params: { redirect: '/endereco' } }
+              )
+            }
+          >
             <Text style={styles.entregarEm}>Entregar em</Text>
             <View style={styles.enderecoLinha}>
               <Ionicons name="location" size={16} color={cores.vermelho} />
-              <Text style={styles.endereco}>Seu endereço</Text>
+              <Text style={styles.endereco} numberOfLines={1}>
+                {endereco || (logado ? 'Cadastrar endereço' : 'Entre para informar o endereço')}
+              </Text>
               <Ionicons name="chevron-down" size={16} color={cores.texto} />
             </View>
-          </View>
+          </TouchableOpacity>
           <TouchableOpacity style={styles.iconeTopo} onPress={() => router.push('/pedidos')}>
             <Ionicons name="receipt-outline" size={22} color={cores.texto} />
           </TouchableOpacity>
@@ -204,28 +265,22 @@ export default function Principal() {
           })}
         </ScrollView>
 
-        {/* BANNERS */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.bannersScroll}
-          snapToInterval={292}
-          decelerationRate="fast"
-        >
-          {BANNERS.map((b) => (
-            <View key={b.titulo} style={styles.banner}>
-              <Image source={{ uri: b.uri }} style={styles.bannerImg} />
-              <View style={styles.bannerOverlay} />
-              <View style={styles.bannerTexto}>
-                <Text style={styles.bannerTitulo}>{b.titulo}</Text>
-                <Text style={styles.bannerSub}>{b.sub}</Text>
-              </View>
-            </View>
-          ))}
-        </ScrollView>
+        {/* BANNERS (carrossel) */}
+        <Carrossel
+          slides={BANNERS.map((b) => {
+            const cat = categorias.find((c) => c.nome === b.categoria);
+            return {
+              titulo: b.titulo,
+              sub: b.sub,
+              imagem: b.imagem.startsWith('/') ? imagemUrl(b.imagem)! : b.imagem,
+              acao: cat ? b.acao : undefined,
+              onPress: cat ? () => abrirCategoria(cat.id) : undefined,
+            };
+          })}
+        />
 
         {/* LOJAS */}
-        <View style={styles.secao}>
+        <View style={styles.secao} onLayout={(e) => (posicaoLojas.current = e.nativeEvent.layout.y)}>
           <View style={styles.secaoTopo}>
             <Text style={styles.secaoTitulo}>
               {categoriaAtual ? categoriaAtual.nome : 'Lojas'}
@@ -237,7 +292,7 @@ export default function Principal() {
             )}
           </View>
 
-          {loading && <ActivityIndicator color={cores.vermelho} style={{ marginTop: 24 }} />}
+          {loading && [0, 1, 2, 3].map((i) => <SkeletonLoja key={i} />)}
 
           {!loading && lojasFiltradas.length === 0 && (
             <View style={styles.vazio}>
@@ -314,7 +369,7 @@ const styles = StyleSheet.create({
   },
   entregarEm: { fontSize: 12, color: cores.textoSuave, fontWeight: '500' },
   enderecoLinha: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
-  endereco: { fontSize: 16, fontWeight: '700', color: cores.texto },
+  endereco: { fontSize: 16, fontWeight: '700', color: cores.texto, flexShrink: 1 },
   iconeTopo: {
     width: 42,
     height: 42,
@@ -356,23 +411,6 @@ const styles = StyleSheet.create({
   categoriaAtiva: { borderColor: cores.vermelho },
   categoriaImg: { width: '100%', height: '100%' },
   categoriaNome: { fontSize: 12, fontWeight: '600', color: cores.texto },
-
-  bannersScroll: { paddingHorizontal: 16, paddingTop: 16, gap: 12 },
-  banner: {
-    width: 280,
-    height: 140,
-    borderRadius: 18,
-    overflow: 'hidden',
-    backgroundColor: '#DDD',
-  },
-  bannerImg: { width: '100%', height: '100%' },
-  bannerOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.35)',
-  },
-  bannerTexto: { position: 'absolute', left: 16, bottom: 14, right: 16 },
-  bannerTitulo: { color: '#fff', fontSize: 20, fontWeight: '800' },
-  bannerSub: { color: '#fff', fontSize: 13, marginTop: 2, opacity: 0.9 },
 
   secao: { paddingHorizontal: 16, marginTop: 24 },
   secaoTopo: {

@@ -4,7 +4,6 @@ import axios from "axios";
 import { useFocusEffect, useRouter } from "expo-router";
 import React, { useCallback, useState } from "react";
 import {
-  ActivityIndicator,
   Image,
   RefreshControl,
   ScrollView,
@@ -14,6 +13,8 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import LinhaDoTempo from "@/components/LinhaDoTempo";
+import { SkeletonPedido } from "@/components/Skeleton";
 import { PAGAMENTO, cores, formatarPreco, imagemUrl, sombra, statusPedido } from "@/constants/ui";
 import { API_BASE_URL } from "../config";
 
@@ -128,7 +129,7 @@ export default function Pedidos() {
         }
       >
         {loading ? (
-          <ActivityIndicator size="large" color={cores.vermelho} style={{ marginTop: 24 }} />
+          [0, 1].map((i) => <SkeletonPedido key={i} />)
         ) : !logado ? (
           <View style={styles.vazio}>
             <View style={styles.vazioIcone}>
@@ -190,6 +191,7 @@ export default function Pedidos() {
                   <Ionicons name={st.icone as any} size={16} color={st.cor} />
                   <Text style={[styles.statusTexto, { color: st.cor }]}>{st.label}</Text>
                 </View>
+                <LinhaDoTempo status={item.status} />
 
                 {/* ITENS */}
                 <View style={styles.itens}>

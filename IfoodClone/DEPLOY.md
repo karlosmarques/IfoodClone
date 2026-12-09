@@ -50,6 +50,15 @@ Siga na ordem: banco → API → site → voltar na API para liberar o domínio 
    | `FRONTEND_URL` | preencha depois do passo 3 |
    | `CORS_ALLOWED_ORIGINS` | preencha depois do passo 3 |
 
+   | `DEMO_AVANCAR_PEDIDOS` | opcional: `true` liga o modo demonstração |
+   | `DEMO_INTERVALO_SEGUNDOS` | opcional: segundos entre cada etapa (padrão `60`) |
+
+   **Modo demonstração:** com `DEMO_AVANCAR_PEDIDOS=true`, a API avança os pedidos
+   sozinha (Recebido → Em preparo → A caminho → Entregue), uma etapa a cada
+   `DEMO_INTERVALO_SEGUNDOS`. Pedidos aguardando pagamento e cancelados não mudam.
+   Se o dono mudar o status pelo painel, a contagem recomeça a partir daí.
+   Deixe desligado em uso normal.
+
    A porta não precisa ser configurada: o Railway informa a variável `PORT` e a API
    já usa esse valor.
 4. **Settings → Networking → Generate Domain**: você recebe algo como

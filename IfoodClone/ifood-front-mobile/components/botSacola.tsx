@@ -1,9 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import React, { useEffect, useRef } from "react";
+import { Animated, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { cores, formatarPreco } from "../constants/ui";
 import { useSacola } from "../context/SacolaContext";
+
+const nativo = Platform.OS !== "web";
 
 export default function SacolaFlutuante() {
   const { itens, total } = useSacola();
@@ -11,24 +13,43 @@ export default function SacolaFlutuante() {
 
   const quantidade = itens.reduce((soma, i) => soma + i.quantidade, 0);
 
+  // "Pulo" do botão quando um item entra na sacola
+  const pulo = useRef(new Animated.Value(1)).current;
+  const anterior = useRef(quantidade);
+  useEffect(() => {
+    if (quantidade > anterior.current) {
+      pulo.setValue(1);
+      Animated.sequence([
+        Animated.timing(pulo, { toValue: 1.08, duration: 120, useNativeDriver: nativo }),
+        Animated.spring(pulo, { toValue: 1, friction: 4, useNativeDriver: nativo }),
+      ]).start();
+    }
+    anterior.current = quantidade;
+  }, [quantidade, pulo]);
+
   // Só aparece quando há algo na sacola
   if (quantidade === 0) return null;
 
   return (
     <View style={styles.sacolaBar} pointerEvents="box-none">
-      <Pressable
-        style={({ pressed }) => [styles.sacolaButton, pressed && { opacity: 0.9 }]}
-        onPress={() => router.push("/sacola")}
-      >
-        <View style={styles.icone}>
-          <Ionicons name="bag-handle" size={18} color="#fff" />
-          <View style={styles.contador}>
-            <Text style={styles.contadorTexto}>{quantidade}</Text>
+      <Animated.View style={{ transform: [{ scale: pulo }] }}>
+        <Pressable
+          style={({ pressed }) => [
+            styles.sacolaButton,
+            pressed && { transform: [{ scale: 0.98 }], opacity: 0.95 },
+          ]}
+          onPress={() => router.push("/sacola")}
+        >
+          <View style={styles.icone}>
+            <Ionicons name="bag-handle" size={18} color="#fff" />
+            <View style={styles.contador}>
+              <Text style={styles.contadorTexto}>{quantidade}</Text>
+            </View>
           </View>
-        </View>
-        <Text style={styles.sacolaText}>Ver sacola</Text>
-        <Text style={styles.sacolaTotal}>{formatarPreco(total)}</Text>
-      </Pressable>
+          <Text style={styles.sacolaText}>Ver sacola</Text>
+          <Text style={styles.sacolaTotal}>{formatarPreco(total)}</Text>
+        </Pressable>
+      </Animated.View>
     </View>
   );
 }
