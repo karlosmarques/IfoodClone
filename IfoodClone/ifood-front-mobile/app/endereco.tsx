@@ -1,10 +1,13 @@
+import { alerta } from "@/utils/alerta";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Button, Card, Input } from "@rneui/themed";
+import { Ionicons } from "@expo/vector-icons";
+import { Input } from "@rneui/themed";
 import axios from "axios";
 import { useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
+import { cores, sombra } from "@/constants/ui";
 import { API_BASE_URL } from "./config";
 
 export type Endereco = {
@@ -48,6 +51,9 @@ export default function EnderecoScreen() {
         setEndereco(response.data); // atualiza estado
         await AsyncStorage.setItem("endereco", JSON.stringify(response.data)); // salva localmente
         setEditavel(false);
+      } else {
+        // 204: o usuário ainda não cadastrou endereço
+        await AsyncStorage.removeItem("endereco");
       }
     } catch (error) {
       console.error("Erro ao carregar endereço:", error);
@@ -73,12 +79,12 @@ export default function EnderecoScreen() {
       await axios.put(`${API_BASE_URL}/endereco/editar`, endereco, {
         headers: { Authorization: `Bearer ${token}` },
       });
-      Alert.alert("Sucesso", "Endereço salvo com sucesso!");
+      alerta("Sucesso", "Endereço salvo com sucesso!");
       await AsyncStorage.setItem("endereco", JSON.stringify(endereco));
       setEditavel(false);
     } catch (error) {
       console.error(error);
-      Alert.alert("Erro", "Não foi possível salvar o endereço.");
+      alerta("Erro", "Não foi possível salvar o endereço.");
     }
   };
 
@@ -88,14 +94,14 @@ export default function EnderecoScreen() {
       await axios.delete(`${API_BASE_URL}/endereco/excluir`, {
         headers: { Authorization: `Bearer ${token}` },
       });
-      Alert.alert("Endereço excluído!");
+      alerta("Endereço excluído!");
       const vazio = { rua: "", numero: "", bairro: "", cidade: "", estado: "", cep: "" };
       setEndereco(vazio);
       await AsyncStorage.setItem("endereco", JSON.stringify(vazio));
-      setEditavel(true);
+      setEditavel(false);
     } catch (error) {
       console.error(error);
-      Alert.alert("Erro", "Não foi possível excluir o endereço.");
+      alerta("Erro", "Não foi possível excluir o endereço.");
     }
   };
 
@@ -107,142 +113,185 @@ export default function EnderecoScreen() {
     );
   }
 
+  const temEndereco = Object.values(endereco).some((v) => String(v ?? "").trim() !== "");
+
+  const confirmarExclusao = () =>
+    alerta("Excluir endereço", "Tem certeza que deseja excluir este endereço?", [
+      { text: "Cancelar", style: "cancel" },
+      { text: "Excluir", style: "destructive", onPress: excluirEndereco },
+    ]);
+
+  const linhas: [string, keyof Endereco][] = [
+    ["Rua", "rua"],
+    ["Número", "numero"],
+    ["Bairro", "bairro"],
+    ["Cidade", "cidade"],
+    ["Estado", "estado"],
+    ["CEP", "cep"],
+  ];
+
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <TouchableOpacity onPress={() => router.push("/(tabs)/perfil")}>
-        <Icon style={styles.icone} name="chevron-left" size={28} color="#000" />
-      </TouchableOpacity>
+    <ScrollView style={{ backgroundColor: cores.fundo }} contentContainerStyle={styles.container}>
+      <View style={styles.topo}>
+        <TouchableOpacity onPress={() => router.push("/(tabs)/perfil")} style={styles.voltar}>
+          <Icon name="chevron-left" size={28} color={cores.texto} />
+        </TouchableOpacity>
+        <Text style={styles.titulo}>Endereço de entrega</Text>
+        <View style={styles.voltar} />
+      </View>
 
-      <Text style={styles.titulo}>Endereço de Entrega</Text>
-
-      <Card containerStyle={styles.card}>
-        {editavel ? (
-          <>
-            <Input
-              label="Rua"
-              value={endereco.rua}
-              onChangeText={(t) => atualizarCampo("rua", t)}
-              placeholder="Ex.: Avenida Brasil"
-            />
-            <Input
-              label="Número"
-              value={endereco.numero}
-              onChangeText={(t) => atualizarCampo("numero", t)}
-              placeholder="123"
-              keyboardType="numeric"
-            />
-            <Input
-              label="Bairro"
-              value={endereco.bairro}
-              onChangeText={(t) => atualizarCampo("bairro", t)}
-              placeholder="Centro"
-            />
-            <Input
-              label="Cidade"
-              value={endereco.cidade}
-              onChangeText={(t) => atualizarCampo("cidade", t)}
-              placeholder="São Paulo"
-            />
-            <Input
-              label="Estado"
-              value={endereco.estado}
-              onChangeText={(t) => atualizarCampo("estado", t)}
-              placeholder="SP"
-              maxLength={2}
-            />
-            <Input
-              label="CEP"
-              value={endereco.cep}
-              onChangeText={(t) => atualizarCampo("cep", t)}
-              placeholder="00000-000"
-              maxLength={9}
-              keyboardType="numeric"
-            />
-          </>
-        ) : (
-          <View style={styles.visualizacao}>
-            <Text style={styles.label}>Rua:</Text>
-            <Text style={styles.textoEndereco}>{endereco.rua}</Text>
-
-            <Text style={styles.label}>Número:</Text>
-            <Text style={styles.textoEndereco}>{endereco.numero}</Text>
-
-            <Text style={styles.label}>Bairro:</Text>
-            <Text style={styles.textoEndereco}>{endereco.bairro}</Text>
-
-            <Text style={styles.label}>Cidade:</Text>
-            <Text style={styles.textoEndereco}>{endereco.cidade}</Text>
-
-            <Text style={styles.label}>Estado:</Text>
-            <Text style={styles.textoEndereco}>{endereco.estado}</Text>
-
-            <Text style={styles.label}>CEP:</Text>
-            <Text style={styles.textoEndereco}>{endereco.cep}</Text>
+      {!temEndereco && !editavel ? (
+        <View style={styles.vazio}>
+          <View style={styles.vazioIcone}>
+            <Ionicons name="location-outline" size={40} color={cores.vermelho} />
           </View>
-        )}
+          <Text style={styles.vazioTitulo}>Nenhum endereço cadastrado</Text>
+          <Text style={styles.vazioSub}>
+            Cadastre onde você quer receber seus pedidos.
+          </Text>
+          <TouchableOpacity style={styles.botao} onPress={() => setEditavel(true)}>
+            <Text style={styles.botaoTexto}>Cadastrar endereço</Text>
+          </TouchableOpacity>
+        </View>
+      ) : (
+        <View style={styles.card}>
+          {editavel ? (
+            <>
+              <Input
+                label="Rua"
+                value={endereco.rua}
+                onChangeText={(t) => atualizarCampo("rua", t)}
+                placeholder="Ex.: Avenida Brasil"
+              />
+              <Input
+                label="Número"
+                value={endereco.numero}
+                onChangeText={(t) => atualizarCampo("numero", t)}
+                placeholder="123"
+                keyboardType="numeric"
+              />
+              <Input
+                label="Bairro"
+                value={endereco.bairro}
+                onChangeText={(t) => atualizarCampo("bairro", t)}
+                placeholder="Centro"
+              />
+              <Input
+                label="Cidade"
+                value={endereco.cidade}
+                onChangeText={(t) => atualizarCampo("cidade", t)}
+                placeholder="São Paulo"
+              />
+              <Input
+                label="Estado"
+                value={endereco.estado}
+                onChangeText={(t) => atualizarCampo("estado", t)}
+                placeholder="SP"
+                maxLength={2}
+              />
+              <Input
+                label="CEP"
+                value={endereco.cep}
+                onChangeText={(t) => atualizarCampo("cep", t)}
+                placeholder="00000-000"
+                maxLength={9}
+                keyboardType="numeric"
+              />
 
-        <Button
-          title={editavel ? "Salvar Endereço" : "Editar Endereço"}
-          onPress={editavel ? salvarEndereco : () => setEditavel(true)}
-          buttonStyle={styles.botaoSalvar}
-          radius={12}
-        />
+              <TouchableOpacity style={styles.botao} onPress={salvarEndereco}>
+                <Text style={styles.botaoTexto}>Salvar endereço</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.botaoSecundario}
+                onPress={() => (temEndereco ? carregarEndereco() : setEditavel(false))}
+              >
+                <Text style={styles.botaoSecundarioTexto}>Cancelar</Text>
+              </TouchableOpacity>
+            </>
+          ) : (
+            <>
+              {linhas.map(([label, campo]) => (
+                <View key={campo} style={styles.linha}>
+                  <Text style={styles.label}>{label}</Text>
+                  <Text style={styles.valor}>{endereco[campo] || "—"}</Text>
+                </View>
+              ))}
 
-        <Button
-          title="Excluir Endereço"
-          onPress={excluirEndereco}
-          buttonStyle={styles.botaoExcluir}
-          radius={12}
-        />
-      </Card>
+              <TouchableOpacity style={styles.botao} onPress={() => setEditavel(true)}>
+                <Text style={styles.botaoTexto}>Editar endereço</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.botaoSecundario} onPress={confirmarExclusao}>
+                <Text style={styles.botaoSecundarioTexto}>Excluir endereço</Text>
+              </TouchableOpacity>
+            </>
+          )}
+        </View>
+      )}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    padding: 16,
-    backgroundColor: "#fff",
+  container: { padding: 16, paddingBottom: 32, flexGrow: 1 },
+  topo: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 16,
   },
-  icone: {
-    color: "#cc0000ff",
-    marginRight: 4,
-    gap: 6,
-  },
-  titulo: {
-    fontSize: 18,
-    fontWeight: "bold",
-    marginVertical: 10,
-    color: "#4d4d4dff",
-    textAlign: "center",
-  },
+  voltar: { width: 40, height: 40, justifyContent: "center" },
+  titulo: { fontSize: 18, fontWeight: "800", color: cores.texto },
   card: {
-    borderRadius: 14,
+    backgroundColor: cores.superficie,
+    borderRadius: 18,
     padding: 16,
+    ...sombra,
   },
-  visualizacao: {
-    marginBottom: 10,
+  linha: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderColor: cores.borda,
+    gap: 12,
   },
-  label: {
-    fontWeight: "bold",
-    fontSize: 14,
-    color: "#555",
-    marginTop: 8,
-  },
-  textoEndereco: {
-    fontSize: 16,
-    marginBottom: 4,
-    color: "#333",
-  },
-  botaoSalvar: {
-    backgroundColor: "rgba(253, 207, 4, 1)",
+  label: { fontSize: 14, color: cores.textoSuave },
+  valor: { fontSize: 15, fontWeight: "600", color: cores.texto, flexShrink: 1, textAlign: "right" },
+  botao: {
+    backgroundColor: cores.vermelho,
+    paddingHorizontal: 28,
     paddingVertical: 14,
+    borderRadius: 14,
+    alignItems: "center",
+    marginTop: 16,
+  },
+  botaoTexto: { color: "#fff", fontWeight: "700", fontSize: 16 },
+  botaoSecundario: {
+    borderWidth: 1,
+    borderColor: cores.vermelho,
+    paddingVertical: 13,
+    borderRadius: 14,
+    alignItems: "center",
     marginTop: 10,
   },
-  botaoExcluir: {
-    backgroundColor: "#fd0b0bff",
-    paddingVertical: 14,
-    marginTop: 10,
+  botaoSecundarioTexto: { color: cores.vermelho, fontWeight: "700", fontSize: 16 },
+  vazio: { alignItems: "center", paddingTop: 60, paddingHorizontal: 24 },
+  vazioIcone: {
+    width: 88,
+    height: 88,
+    borderRadius: 44,
+    backgroundColor: cores.vermelhoClaro,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 18,
+  },
+  vazioTitulo: { fontSize: 19, fontWeight: "800", color: cores.texto, marginBottom: 8 },
+  vazioSub: {
+    fontSize: 15,
+    color: cores.textoSuave,
+    textAlign: "center",
+    lineHeight: 22,
+    marginBottom: 24,
   },
   center: {
     flex: 1,

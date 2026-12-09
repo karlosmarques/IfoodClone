@@ -47,6 +47,8 @@ public class SecurityConfig {
                     .requestMatchers("/uploads/**").permitAll()
                     .requestMatchers("/endereco/**").permitAll()
                     .requestMatchers("/pagamentos/webhook").permitAll()
+                    // Página de erro do Spring: sem isto, qualquer erro (404, 500) vira 403
+                    .requestMatchers("/error").permitAll()
                     .anyRequest().authenticated()
             )
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);

@@ -23,6 +23,8 @@ type ItemSacola = {
 type SacolaContextType = {
   itens: ItemSacola[];
   idRestaurante: number | null;
+  /** true depois que a sacola salva no aparelho foi lida */
+  carregado: boolean;
   adicionar: (
     produto: Produto,
     idRestaurante: number,
@@ -156,6 +158,7 @@ export function SacolaProvider({
       value={{
         itens,
         idRestaurante,
+        carregado,
         adicionar,
         remover,
         limpar,

@@ -1,9 +1,9 @@
+import { alerta } from "@/utils/alerta";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
 import {
-  Alert,
   Image,
   ScrollView,
   StyleSheet,
@@ -36,7 +36,7 @@ export default function Sacola() {
     const token = await AsyncStorage.getItem("token");
 
     if (!token) {
-      Alert.alert(
+      alerta(
         "Login necessário",
         "Você precisa estar logado para finalizar o pedido.",
         [

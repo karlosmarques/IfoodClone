@@ -16,6 +16,13 @@ public class EnderecoController {
     @Autowired
     private EnderecoService enderecoService;
 
+    // 204 (sem corpo) quando o usuário ainda não tem endereço
+    @GetMapping
+    public ResponseEntity<Endereco> buscar() {
+        Endereco endereco = enderecoService.buscarEndereco();
+        return endereco == null ? ResponseEntity.noContent().build() : ResponseEntity.ok(endereco);
+    }
+
     @PutMapping("/editar")
     public ResponseEntity<Endereco> editar(@RequestBody EnderecoRequest request) {
         Endereco endereco = enderecoService.editarEndereco(request);

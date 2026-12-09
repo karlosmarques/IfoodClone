@@ -20,6 +20,17 @@ public class EnderecoService {
     private UsuarioRepository usuarioRepository;
 
 
+    /** Endereço do usuário logado, ou null se ele ainda não cadastrou. */
+    public Endereco buscarEndereco() {
+
+        Long userId = getUserIdFromToken();
+
+        Usuario usuario = usuarioRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
+
+        return usuario.getEndereco();
+    }
+
     public Endereco editarEndereco(EnderecoRequest req) {
 
         Long userId = getUserIdFromToken();

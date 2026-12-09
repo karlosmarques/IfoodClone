@@ -1,3 +1,4 @@
+import { alerta } from "@/utils/alerta";
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from "axios";
@@ -5,7 +6,6 @@ import { useRouter } from 'expo-router';
 import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   ScrollView,
   StyleSheet,
   Text,
@@ -64,7 +64,7 @@ export default function Perfil() {
       });
     } catch (error) {
       console.error(error);
-      Alert.alert("Erro", "Sessão expirada. Faça login novamente.");
+      alerta("Erro", "Sessão expirada. Faça login novamente.");
       await AsyncStorage.removeItem("token");
       router.replace('/login');
     } finally {
@@ -79,7 +79,7 @@ export default function Perfil() {
       setUser(null);
       router.replace('/login');
     } catch {
-      Alert.alert("Erro", "Não foi possível sair da conta");
+      alerta("Erro", "Não foi possível sair da conta");
     }
   }
 
