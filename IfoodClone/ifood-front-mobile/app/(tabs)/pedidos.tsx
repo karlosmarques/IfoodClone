@@ -68,11 +68,20 @@ export default function Pedidos() {
   const [pedidos, setPedidos] = useState<Pedido[]>([]);
   const [loading, setLoading] = useState(true);
   const [atualizando, setAtualizando] = useState(false);
+  const [logado, setLogado] = useState(true);
   const router = useRouter();
 
   async function fetchPedidos() {
     try {
       const token = await AsyncStorage.getItem("token");
+
+      // Sem login não há histórico: mostra o convite para entrar
+      if (!token) {
+        setLogado(false);
+        setPedidos([]);
+        return;
+      }
+      setLogado(true);
 
       const response = await axios.get(
         `${API_BASE_URL}/pedidos/historico/cliente`,
@@ -120,6 +129,22 @@ export default function Pedidos() {
       >
         {loading ? (
           <ActivityIndicator size="large" color={cores.vermelho} style={{ marginTop: 24 }} />
+        ) : !logado ? (
+          <View style={styles.vazio}>
+            <View style={styles.vazioIcone}>
+              <Ionicons name="person-outline" size={40} color={cores.vermelho} />
+            </View>
+            <Text style={styles.vazioTitulo}>Entre para ver seus pedidos</Text>
+            <Text style={styles.vazioSub}>
+              Faça login para acompanhar seus pedidos e ver o histórico.
+            </Text>
+            <TouchableOpacity
+              style={styles.botao}
+              onPress={() => router.push({ pathname: "/login", params: { redirect: "/pedidos" } })}
+            >
+              <Text style={styles.botaoTexto}>Entrar</Text>
+            </TouchableOpacity>
+          </View>
         ) : pedidos.length === 0 ? (
           <View style={styles.vazio}>
             <View style={styles.vazioIcone}>

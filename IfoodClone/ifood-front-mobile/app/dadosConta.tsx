@@ -1,3 +1,4 @@
+import { alerta } from "@/utils/alerta";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Button, Card, Icon } from "@rneui/themed";
 import axios from "axios";
@@ -5,7 +6,6 @@ import { useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   ScrollView,
   StyleSheet,
   Text,
@@ -33,7 +33,7 @@ export default function DadosConta() {
         setEmail(response.data.email);
       } catch (error) {
         console.error("Erro ao carregar dados:", error);
-        Alert.alert("Erro", "Não foi possível carregar os dados da conta.");
+        alerta("Erro", "Não foi possível carregar os dados da conta.");
       } finally {
         setLoading(false);
       }
@@ -51,16 +51,16 @@ export default function DadosConta() {
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
-      Alert.alert("Sucesso", "Dados atualizados com sucesso!");
+      alerta("Sucesso", "Dados atualizados com sucesso!");
       router.back();
     } catch (error) {
       console.error("Erro ao atualizar:", error);
-      Alert.alert("Erro", "Não foi possível atualizar os dados.");
+      alerta("Erro", "Não foi possível atualizar os dados.");
     }
   };
 
   const deletar = () => {
-    Alert.alert(
+    alerta(
       "Excluir conta",
       "Tem certeza que deseja excluir sua conta? Essa ação não pode ser desfeita.",
       [
@@ -75,11 +75,11 @@ export default function DadosConta() {
                 headers: { Authorization: `Bearer ${token}` },
               });
 
-              Alert.alert("Conta excluída com sucesso!");
+              alerta("Conta excluída com sucesso!");
               router.replace("/login");
             } catch (error) {
               console.error("Erro ao excluir conta:", error);
-              Alert.alert("Erro", "Não foi possível excluir a conta.");
+              alerta("Erro", "Não foi possível excluir a conta.");
             }
           },
         },

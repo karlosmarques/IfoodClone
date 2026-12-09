@@ -1,3 +1,4 @@
+import { alerta } from "@/utils/alerta";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
@@ -6,7 +7,6 @@ import * as WebBrowser from "expo-web-browser";
 import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   Modal,
   ScrollView,
   StyleSheet,
@@ -24,7 +24,7 @@ type MetodoPagamento = "PIX" | "CARTAO" | "DINHEIRO";
 const API = API_BASE_URL;
 
 export default function Checkout() {
-  const { total, limpar, montarPayload } = useSacola();
+  const { itens, carregado, total, limpar, montarPayload } = useSacola();
   const router = useRouter();
 
   const [metodoPagamento, setMetodoPagamento] =
@@ -39,6 +39,16 @@ export default function Checkout() {
 
   useEffect(() => () => pararPolling(), []);
 
+  // Pedido concluído: a sacola esvazia de propósito, então não redireciona
+  const finalizado = useRef(false);
+
+  // Sacola vazia (ex.: abriu /checkout pelo link): volta para a sacola
+  useEffect(() => {
+    if (carregado && itens.length === 0 && !pedidoPendente && !finalizado.current) {
+      router.replace("/sacola");
+    }
+  }, [carregado, itens.length, pedidoPendente, router]);
+
   function pararPolling() {
     if (polling.current) {
       clearInterval(polling.current);
@@ -47,6 +57,7 @@ export default function Checkout() {
   }
 
   function concluir() {
+    finalizado.current = true;
     pararPolling();
     setPedidoPendente(null);
     setModalSucesso(true);
@@ -80,16 +91,16 @@ export default function Checkout() {
         concluir();
       } else if (data.pagamentoStatus === "RECUSADO") {
         pararPolling();
-        Alert.alert(
+        alerta(
           "Pagamento recusado",
           "O Mercado Pago recusou o pagamento. Tente novamente."
         );
       } else if (avisar) {
-        Alert.alert("Aguardando", "Ainda não identificamos o pagamento.");
+        alerta("Aguardando", "Ainda não identificamos o pagamento.");
       }
     } catch (error: any) {
       if (avisar) {
-        Alert.alert("Erro", "Não foi possível verificar o pagamento");
+        alerta("Erro", "Não foi possível verificar o pagamento");
       }
     } finally {
       setVerificando(false);
@@ -117,7 +128,7 @@ export default function Checkout() {
 
   async function finalizarPedido() {
     if (!metodoPagamento) {
-      Alert.alert("Atenção", "Selecione uma forma de pagamento");
+      alerta("Atenção", "Selecione uma forma de pagamento");
       return;
     }
 
@@ -126,7 +137,7 @@ export default function Checkout() {
     try {
       const token = await AsyncStorage.getItem("token");
       if (!token) {
-        Alert.alert("Erro", "Você precisa estar logado");
+        alerta("Erro", "Você precisa estar logado");
         setLoading(false);
         return;
       }
@@ -139,7 +150,7 @@ export default function Checkout() {
 
       const payload = montarPayload();
       if (!payload) {
-        Alert.alert("Erro", "Sua sacola está vazia");
+        alerta("Erro", "Sua sacola está vazia");
         setLoading(false);
         return;
       }
@@ -156,7 +167,7 @@ export default function Checkout() {
         await pagarComMercadoPago(pedido.id);
       }
     } catch (error: any) {
-      Alert.alert(
+      alerta(
         "Erro",
         error.response?.data?.message || "Não foi possível finalizar o pedido"
       );
