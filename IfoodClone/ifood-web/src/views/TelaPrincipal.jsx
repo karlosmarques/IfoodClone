@@ -25,19 +25,27 @@ export default function TelaPrincipal() {
   const [salvando, setSalvando] = useState(false);
 
   useEffect(() => {
-    axios
-      .get(`${API_URL}/pedidos/historico/restaurante`, { headers: authHeaders() })
-      .then((response) => {
-        const dados = Array.isArray(response.data)
-          ? response.data
-          : response.data.content || [];
+    const carregar = () =>
+      axios
+        .get(`${API_URL}/pedidos/historico/restaurante`, { headers: authHeaders() })
+        .then((response) => {
+          const dados = Array.isArray(response.data)
+            ? response.data
+            : response.data.content || [];
 
-        setPedidos([...dados].sort((a, b) => b.id - a.id));
-      })
-      .catch((error) => {
-        console.error("Erro ao carregar pedidos:", error);
-      })
-      .finally(() => setLoading(false));
+          setPedidos([...dados].sort((a, b) => b.id - a.id));
+        })
+        .catch((error) => {
+          console.error("Erro ao carregar pedidos:", error);
+        })
+        .finally(() => setLoading(false));
+
+    carregar();
+    // Atualiza a lista a cada 10 s: pedidos novos e mudanças de status aparecem sozinhos
+    const timer = setInterval(() => {
+      if (document.visibilityState !== "hidden") carregar();
+    }, 10000);
+    return () => clearInterval(timer);
   }, []);
 
   const contagem = useMemo(() => {

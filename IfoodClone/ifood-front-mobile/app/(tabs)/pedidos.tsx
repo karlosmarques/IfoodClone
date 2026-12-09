@@ -57,6 +57,8 @@ type Pedido = {
   }[];
 };
 
+const INTERVALO_ATUALIZACAO = 10000;
+
 function formatarData(data: string) {
   if (!data) return "";
   const d = new Date(data);
@@ -103,9 +105,16 @@ export default function Pedidos() {
   }
 
   // Recarrega sempre que a aba é aberta (ex: logo após fazer um pedido)
+  // e, enquanto ela estiver aberta, a cada 10 s para acompanhar o status.
   useFocusEffect(
     useCallback(() => {
       fetchPedidos();
+      const timer = setInterval(() => {
+        // Na web, não consulta a API com a aba do navegador em segundo plano
+        if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+        fetchPedidos();
+      }, INTERVALO_ATUALIZACAO);
+      return () => clearInterval(timer);
     }, [])
   );
 
