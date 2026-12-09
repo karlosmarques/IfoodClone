@@ -4,7 +4,6 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import axios from 'axios';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  ActivityIndicator,
   FlatList,
   Image,
   ScrollView,
@@ -16,7 +15,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { cores, imagemUrl, sombra } from '@/constants/ui';
+import { SkeletonCard } from '@/components/Skeleton';
+import { cores, imagemUrl, notaDaLoja, sombra } from '@/constants/ui';
 import { API_BASE_URL } from '../config';
 
 /* =======================
@@ -101,19 +101,30 @@ export default function Busca() {
           })
         }
       >
-        {img ? (
-          <Image source={{ uri: img }} style={styles.cardImg} />
-        ) : (
-          <View style={[styles.cardImg, styles.semImagem]}>
-            <Ionicons name="storefront-outline" size={32} color={cores.textoSuave} />
-          </View>
-        )}
+        {/* Capa com o logo desfocado ao fundo e o logo inteiro no centro
+            (os logos já trazem o nome da loja, então ele não é cortado) */}
+        <View style={styles.capa}>
+          {img && <Image source={{ uri: img }} style={styles.capaFundo} blurRadius={14} />}
+          <View style={styles.capaSombra} />
+          {img ? (
+            <Image source={{ uri: img }} style={styles.logo} />
+          ) : (
+            <View style={[styles.logo, styles.semImagem]}>
+              <Ionicons name="storefront-outline" size={28} color={cores.textoSuave} />
+            </View>
+          )}
+        </View>
         <View style={styles.cardInfo}>
           <Text style={styles.nome} numberOfLines={1}>{item.nome}</Text>
-          <Text style={styles.categoria} numberOfLines={1}>
-            {item.categoria?.nome}
-            {item.raio_entrega ? ` • ${item.raio_entrega} km` : ''}
-          </Text>
+          <View style={styles.linha}>
+            <Ionicons name="star" size={12} color="#F5A623" />
+            <Text style={styles.nota}>{notaDaLoja(item.idRestaurante)}</Text>
+            <Text style={styles.categoria} numberOfLines={1}>
+              {' • '}
+              {item.categoria?.nome}
+              {item.raio_entrega ? ` • ${item.raio_entrega} km` : ''}
+            </Text>
+          </View>
         </View>
       </TouchableOpacity>
     );
@@ -175,7 +186,14 @@ export default function Busca() {
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
           loading ? (
-            <ActivityIndicator color={cores.vermelho} style={{ marginTop: 32 }} />
+            <View style={{ gap: 12 }}>
+              {[0, 1].map((linha) => (
+                <View key={linha} style={styles.row}>
+                  <SkeletonCard />
+                  <SkeletonCard />
+                </View>
+              ))}
+            </View>
           ) : (
             <View style={styles.vazio}>
               <Ionicons name="search-outline" size={40} color="#C8C8CF" />
@@ -235,11 +253,29 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     ...sombra,
   },
-  cardImg: { width: '100%', height: 110, backgroundColor: cores.fundo },
+  capa: {
+    height: 96,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: cores.vermelhoClaro,
+    overflow: 'hidden',
+  },
+  capaFundo: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
+  capaSombra: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.12)' },
+  logo: {
+    width: 68,
+    height: 68,
+    borderRadius: 18,
+    borderWidth: 3,
+    borderColor: '#fff',
+    backgroundColor: cores.superficie,
+  },
   semImagem: { alignItems: 'center', justifyContent: 'center' },
   cardInfo: { padding: 12 },
   nome: { color: cores.texto, fontSize: 15, fontWeight: '700' },
-  categoria: { color: cores.textoSuave, fontSize: 12, marginTop: 2 },
+  linha: { flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 3 },
+  nota: { fontSize: 12, fontWeight: '700', color: '#B07A00' },
+  categoria: { color: cores.textoSuave, fontSize: 12, flexShrink: 1 },
 
   vazio: { alignItems: 'center', paddingVertical: 48, gap: 8 },
   vazioTexto: { color: cores.textoSuave, fontSize: 15 },

@@ -4,7 +4,6 @@ import axios from "axios";
 import { useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
 import {
-  ActivityIndicator,
   Image,
   Pressable,
   ScrollView,
@@ -18,7 +17,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { API_BASE_URL } from "../app/config";
 import SacolaFlutuante from "../components/botSacola";
-import { cores, formatarPreco, imagemUrl, sombra } from "../constants/ui";
+import { SkeletonProduto } from "../components/Skeleton";
+import { cores, formatarPreco, imagemUrl, notaDaLoja, sombra } from "../constants/ui";
 import { useAdicionarNaSacola, useSacola } from "../context/SacolaContext";
 
 /* ================= INTERFACES ================= */
@@ -167,7 +167,7 @@ export default function ProdutosRestaurante() {
           <Text style={styles.nomeLoja}>{restaurante?.nome || "Restaurante"}</Text>
           <View style={styles.infoLinha}>
             <Ionicons name="star" size={14} color="#F5A623" />
-            <Text style={styles.nota}>4,7</Text>
+            <Text style={styles.nota}>{notaDaLoja(id)}</Text>
             <Text style={styles.ponto}>•</Text>
             <Text style={styles.infoTexto}>{restaurante?.categoria?.nome}</Text>
             {restaurante?.raio_entrega ? (
@@ -225,7 +225,7 @@ export default function ProdutosRestaurante() {
 
         {/* PRODUTOS */}
         <View style={styles.produtos}>
-          {loading && <ActivityIndicator color={cores.vermelho} style={{ marginTop: 24 }} />}
+          {loading && [0, 1, 2].map((i) => <SkeletonProduto key={i} />)}
 
           {!loading && produtosFiltrados.length === 0 && (
             <View style={styles.vazio}>

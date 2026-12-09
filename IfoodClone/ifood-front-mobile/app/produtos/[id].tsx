@@ -8,6 +8,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  Pressable,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -132,14 +133,19 @@ export default function DetalheProduto() {
           </TouchableOpacity>
         </View>
 
-        <TouchableOpacity
-          style={[styles.botaoAdd, !restauranteId && { opacity: 0.5 }]}
+        {/* Encolhe um pouco ao tocar, como um botão de verdade */}
+        <Pressable
+          style={({ pressed }) => [
+            styles.botaoAdd,
+            !restauranteId && { opacity: 0.5 },
+            pressed && { transform: [{ scale: 0.96 }], backgroundColor: cores.vermelhoEscuro },
+          ]}
           onPress={adicionarNaSacola}
           disabled={!restauranteId}
         >
           <Text style={styles.botaoTexto}>Adicionar</Text>
           <Text style={styles.botaoTexto}>{formatarPreco(valorTotal)}</Text>
-        </TouchableOpacity>
+        </Pressable>
       </SafeAreaView>
     </View>
   );
